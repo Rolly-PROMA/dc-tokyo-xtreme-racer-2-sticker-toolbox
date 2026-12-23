@@ -25,7 +25,7 @@ The VMU header CRC is recomputed automatically on every save — no external CRC
 
 ---
 
-## Tab: Extract 📤
+## Tab: Extract 
 
 Extract all 4 sticker images from a save file as PNG.
 
@@ -40,7 +40,7 @@ Image is stored upside-down, high nibble = left pixel. Palette is generated per-
 
 ---
 
-## Tab: Import PNG → VMS 📥
+## Tab: Import PNG → VMS 
 
 Replace any sticker in the save with your own image.
 
@@ -57,7 +57,7 @@ Replace any sticker in the save with your own image.
 
 ---
 
-## Tab: Names & Plates ✏️
+## Tab: Names & Plates 
 
 Edit car names and license plates stored in the save.
 
