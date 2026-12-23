@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEGA-SKY | TX-R2 / SB2 Sticker Toolbox — Dreamcast VMU Save Editor</title>
+    <meta name="description" content="Browser-based VMU save editor for Tokyo Xtreme Racer 2, Tokyo Highway Challenge 2 and Shutokou Battle 2 (Sega Dreamcast). Extract and import stickers, edit car names and license plates. No install required.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="keywords" content="SEGA, Dreamcast, Tokyo Xtreme Racer 2, TXR2, Shutokou Battle 2, Tokyo Highway Challenge, VMU, VMS, DCI, sticker editor, save editor, retro gaming, SEGASKY, Rolly, GDEMU, Flycast, emulation, 128bit, polski portal, sega dreamcast tools">
+    <meta name="author" content="Przemysław Robak — Polski Portal SEGA-SKY (sega.c0.pl)">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="http://sega.c0.pl/">
+    <meta property="og:title" content="SEGA-SKY | TX-R2 / SB2 Sticker Toolbox — Dreamcast VMU Save Editor">
+    <meta property="og:description" content="Edit VMU saves from Tokyo Xtreme Racer 2 and Shutokou Battle 2. Extract stickers, change car names and license plates. Fully offline, no install.">
+    <meta property="og:image" content="https://www.sega.c0.pl/rpgexe_pliki/logo_segasky_pl.png">
+    <meta property="og:site_name" content="SEGA-SKY">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@SEGA_SKY">
+    <meta name="twitter:creator" content="@SEGA_SKY">
+    <meta name="twitter:title" content="SEGA-SKY | TX-R2 / SB2 Sticker Toolbox — Dreamcast VMU Save Editor">
+    <meta name="twitter:description" content="Edit VMU saves from Tokyo Xtreme Racer 2 and Shutokou Battle 2. Extract stickers, change car names and license plates.">
+    <meta name="twitter:image" content="https://www.sega.c0.pl/rpgexe_pliki/logo_segasky_pl.png">
+    <meta name="twitter:image:alt" content="Sega Dreamcast VMU Save Editor — SEGA-SKY">
+    <style>
+        *{box-sizing:border-box}
+        body{background:#1a1a2e;color:#e0e0e0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;max-width:1200px;margin:0 auto;padding:20px}
+        h1{color:#e94560;border-bottom:2px solid #e94560;padding-bottom:10px}
+        .subtitle{color:#aaa;font-size:.9em;margin-bottom:25px}
+        .tabs{display:flex;gap:5px;margin-bottom:20px;border-bottom:1px solid #2d4059;flex-wrap:wrap}
+        .tab{padding:10px 24px;background:transparent;border:none;color:#888;cursor:pointer;font-size:1em;transition:.2s;border-bottom:3px solid transparent}
+        .tab:hover{color:#ccc}.tab.active{color:#e94560;border-bottom-color:#e94560}
+        .tab-content{display:none;animation:fadeIn .3s}.tab-content.active{display:block}
+        @keyframes fadeIn{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        .drop-zone{border:2px dashed #555;border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:all .3s;background:#16213e;margin-bottom:20px}
+        .drop-zone:hover,.drop-zone.dragover{border-color:#e94560;background:#1a1a3e}
+        .drop-zone input{display:none}
+        .file-info{background:#16213e;padding:10px 16px;border-radius:8px;display:inline-block;margin-bottom:12px}
+        .btn{background:#e94560;border:none;color:#fff;padding:10px 24px;border-radius:6px;cursor:pointer;font-size:1em;transition:.2s;margin:5px}
+        .btn:hover:not(:disabled){background:#c73652;transform:scale(1.02)}
+        .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+        .btn-secondary{background:#2d4059}.btn-secondary:hover:not(:disabled){background:#3a506e}
+        .btn-success{background:#2e7d5e}.btn-success:hover:not(:disabled){background:#3a9a73}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px;margin-top:20px}
+        .sticker-card{background:#16213e;border-radius:10px;padding:10px;text-align:center;border:1px solid #2d4059;transition:.2s}
+        .sticker-card:hover{border-color:#e94560;transform:translateY(-3px);box-shadow:0 6px 20px rgba(233,69,96,.15)}
+        .sticker-card img{width:100%;image-rendering:pixelated;border-radius:4px;background:#0d0d1a}
+        .sticker-card .label{font-size:.85em;color:#aaa;margin-top:6px}
+        .sticker-card .idx{font-size:.65em;color:#666}
+        .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+        .controls label{display:flex;align-items:center;gap:6px;font-size:.9em;color:#ccc;cursor:pointer}
+        .controls input[type=checkbox]{accent-color:#e94560;width:18px;height:18px;cursor:pointer}
+        .status{font-size:.9em;color:#888;margin-left:auto}
+        .error-msg{color:#e94560;font-size:.9em;background:#1a0a0e;padding:8px 14px;border-radius:6px;border:1px solid #e94560;display:none;margin:8px 0}
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#16213e;border:1px solid #e94560;padding:12px 30px;border-radius:8px;font-size:.95em;z-index:1000;opacity:0;transition:opacity .4s;pointer-events:none;max-width:90%}
+        .toast.show{opacity:1}
+        .footer{margin-top:40px;padding-top:15px;border-top:1px solid #2d4059;font-size:.8em;color:#666;text-align:center}
+        .badge{display:inline-block;background:#2d4059;padding:2px 10px;border-radius:12px;font-size:.7em;color:#aaa;margin-left:8px}
+        .sticker-selector{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+        .sticker-selector select{background:#16213e;color:#e0e0e0;border:1px solid #2d4059;padding:8px 14px;border-radius:6px;font-size:.95em;cursor:pointer}
+        .sticker-selector select:focus{border-color:#e94560;outline:none}
+        .compare-container{display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start;background:#0d0d1a;padding:20px;border-radius:8px;margin-top:10px}
+        .compare-item{text-align:center;flex:0 0 auto}
+        .compare-item .label{color:#888;font-size:.8em;margin-bottom:6px}
+        .compare-item canvas{image-rendering:pixelated;border-radius:4px;background:#0d0d1a;display:block;margin:0 auto;border:2px solid #333}
+        .compare-arrow{font-size:2em;color:#666;align-self:center;padding:0 10px}
+        .palette-container{align-self:flex-start;min-width:130px}
+        .palette-container .label{color:#888;font-size:.8em;margin-bottom:6px;text-align:center}
+        .palette-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#0d0d1a;padding:8px;border-radius:6px;border:1px solid #333}
+        .palette-grid .swatch{width:28px;height:28px;border-radius:3px;border:1px solid #2d4059}
+        .pal-note{font-size:.75em;color:#888;margin-top:4px;text-align:center}
+        hr{border:none;border-top:1px solid #2d4059;margin:20px 0}
+        code{background:#0d0d1a;padding:2px 8px;border-radius:4px;font-size:.85em;color:#e94560}
+        @media(max-width:700px){.compare-container{flex-direction:column;align-items:center}.compare-arrow{transform:rotate(90deg)}}
+    </style>
+</head>
+<body>
+
+<h1>🎮 TX-R2 / SB2 Sticker Toolbox</h1>
+<div class="subtitle">Sticker extraction &amp; import · Tokyo Xtreme Racer 2 / Shutokou Battle 2 (Dreamcast VMU)</div>
+
+<div class="tabs">
+    <button class="tab active" data-tab="extract">📤 Extract</button>
+    <button class="tab" data-tab="import">📥 Import PNG → VMS</button>
+    <button class="tab" data-tab="names">✏️ Names &amp; plates</button>
+</div>
+
+<!-- TAB: EKSTRAKCJA -->
+<div class="tab-content active" id="tab-extract">
+    <div class="drop-zone" id="dropZoneExtract">
+        <div style="font-size:2.5em;margin-bottom:6px">📂</div>
+        <div style="font-size:1.1em;font-weight:300">Drop a .VMS or .DCI file here</div>
+        <div style="color:#666;font-size:.8em;margin-top:4px">or click to browse</div>
+        <input type="file" id="fileInputExtract" accept=".vms,.VMS,.dci,.DCI">
+    </div>
+    <div id="extractError" class="error-msg"></div>
+    <div id="fileInfo" class="file-info" style="display:none">
+        <span id="fileName"></span><span id="fileSize" style="color:#888;margin-left:10px"></span>
+    </div>
+    <div class="controls">
+        <label><input type="checkbox" id="cleanCheck"> 🧹 Clear colors under transparency</label>
+        <label><input type="checkbox" id="upscaleCheck" checked> 🔍 Upscale 8×</label>
+        <button class="btn" id="extractBtn" disabled>⬇️ Extract</button>
+        <button class="btn btn-secondary" id="downloadAllBtn" disabled>💾 Download all</button>
+        <span class="status" id="statusExtract">📂 Load a .VMS file</span>
+    </div>
+    <div id="outputExtract"></div>
+</div>
+
+<!-- TAB: IMPORT -->
+<div class="tab-content" id="tab-import">
+    <div style="background:#16213e;padding:20px;border-radius:10px;margin-bottom:15px">
+        <h3 style="margin:0 0 10px 0;color:#e94560">📥 Import a sticker into the save</h3>
+        <p style="color:#aaa;margin:0 0 8px 0;font-size:.9em">
+            Load your <strong>original .VMS save</strong>, pick a sticker slot, then load a <strong>PNG image</strong> (ideally 64×64 with transparent background).
+        </p>
+        <p style="color:#888;margin:0;font-size:.82em">
+            ✅ <strong>You can use any colors</strong> — the tool automatically builds an optimal 16-color ARGB1555 palette from your PNG (Median Cut) and stores it with the pixels, just like bswirl does.
+        </p>
+    </div>
+
+    <div class="drop-zone" id="dropZoneImport" style="border-color:#2d4059">
+        <div style="font-size:2em;margin-bottom:4px">💾</div>
+        <div style="font-weight:300">Step 1: Load your original .VMS or .DCI save</div>
+        <div style="color:#666;font-size:.8em">needed as the base for saving</div>
+        <input type="file" id="fileInputImport" accept=".vms,.VMS,.dci,.DCI">
+    </div>
+    <div id="importError" class="error-msg"></div>
+    <div id="vmsInfo" class="file-info" style="display:none">
+        <span id="vmsName"></span><span id="vmsSize" style="color:#888;margin-left:10px"></span>
+    </div>
+
+    <div class="sticker-selector" id="stickerSelector" style="display:none">
+        <span style="color:#aaa">Step 2: Pick the sticker slot to replace:</span>
+        <select id="stickerSelect">
+            <option value="0">Sticker 1</option>
+            <option value="1">Sticker 2</option>
+            <option value="2">Sticker 3</option>
+            <option value="3">Sticker 4</option>
+        </select>
+        <canvas id="previewCanvas" width="64" height="64"
+            style="image-rendering:pixelated;border-radius:4px;background:#0d0d1a;border:1px solid #333"></canvas>
+    </div>
+
+    <div class="drop-zone" id="dropZonePng" style="border-color:#2d4059;display:none">
+        <div style="font-size:2em;margin-bottom:4px">🖼️</div>
+        <div style="font-weight:300">Step 3: Load a PNG image to import</div>
+        <div style="color:#666;font-size:.8em">64×64 recommended; other sizes are rescaled · transparent background = index 0</div>
+        <input type="file" id="fileInputPng" accept=".png,image/png">
+    </div>
+    <div id="pngInfo" class="file-info" style="display:none">
+        <span id="pngName"></span><span id="pngSize" style="color:#888;margin-left:10px"></span>
+        <span id="pngDims" style="color:#888;margin-left:10px"></span>
+    </div>
+
+    <div class="controls" id="importControls" style="display:none">
+        <label><input type="checkbox" id="ditherCheck" checked> 🎨 Error diffusion (Floyd-Steinberg)</label>
+        <label><input type="checkbox" id="keepAlphaCheck" checked> 🔲 Keep transparency</label>
+        <button class="btn btn-success" id="importBtn" disabled>📥 Import into VMS</button>
+        <button class="btn btn-secondary" id="downloadVmsBtn" disabled>💾 Download modified VMS</button>
+        <span class="status" id="statusImport">Waiting for data</span>
+    </div>
+
+    <div id="importPreview" style="display:none;margin-top:15px">
+        <div class="compare-container">
+            <div class="compare-item">
+                <div class="label">📌 Original sticker</div>
+                <canvas id="originalPreview" width="256" height="256" style="border-color:#333"></canvas>
+            </div>
+            <div class="compare-arrow">→</div>
+            <div class="compare-item">
+                <div class="label">✨ New sticker (preview)</div>
+                <canvas id="newPreview" width="256" height="256" style="border-color:#e94560;border-width:2px"></canvas>
+            </div>
+            <div class="palette-container">
+                <div class="label">🎨 New palette (generated)</div>
+                <div class="palette-grid" id="paletteGrid"></div>
+                <div class="pal-note">≤15 colors: exact palette (bswirl) · >15 colors: Median Cut · index 0 = transparent</div>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+
+<!-- ======================== TAB: NAMES & PLATES ======================== -->
+<div class="tab-content" id="tab-names">
+    <div style="background:#16213e;padding:20px;border-radius:10px;margin-bottom:15px">
+        <h3 style="margin:0 0 10px 0;color:#e94560">✏️ Car names &amp; license plates editor</h3>
+        <p style="color:#aaa;margin:0 0 6px 0;font-size:.9em">
+            Load a <code>.VMS</code> or <code>.DCI</code> save, edit the fields, and save.
+        </p>
+        <p style="color:#888;margin:0;font-size:.82em">
+            Each car has a <strong>name</strong> (max 16 chars) and a <strong>license plate</strong>
+            (max 7 chars, shown on the car). Plates use A-Z, 0-9 and space, in a two-row layout
+            (3 chars top + 4 chars bottom). All fields are edited in place — the save size never changes,
+            and the VMU checksum (CRC) is recalculated automatically.
+        </p>
+    </div>
+
+    <div class="drop-zone" id="dropZoneNames" style="border-color:#2d4059">
+        <div style="font-size:2.5em;margin-bottom:6px">📂</div>
+        <div style="font-size:1.1em;font-weight:300">Drop a .VMS or .DCI file here</div>
+        <div style="color:#666;font-size:.8em;margin-top:4px">or click to browse</div>
+        <input type="file" id="fileInputNames" accept=".vms,.VMS,.dci,.DCI">
+    </div>
+    <div id="namesError" class="error-msg"></div>
+    <div id="namesInfo" class="file-info" style="display:none">
+        <span id="namesFileName"></span><span id="namesFileSize" style="color:#888;margin-left:10px"></span>
+    </div>
+
+    <div id="namesEditor" style="display:none;margin-top:15px">
+        <!-- Player nickname (ASCII field, kept as-is) -->
+        <div style="background:#16213e;border-radius:10px;padding:16px;margin-bottom:12px;border:1px solid #2d4059">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <div style="color:#e94560;font-weight:600">🏷️ Active car #1 name</div>
+            </div>
+            <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <input type="text" id="plateInput" maxlength="13"
+                    style="background:#0d0d1a;color:#e0e0e0;border:1px solid #2d4059;padding:10px 14px;border-radius:6px;font-size:1.1em;font-family:monospace;width:280px"
+                    placeholder="e.g. 91 Porsche 911">
+                <span id="plateLen" style="color:#666;font-size:.85em">0/13</span>
+            </div>
+        </div>
+
+        <!-- Cars: name + plate -->
+        <div style="background:#16213e;border-radius:10px;padding:16px;margin-bottom:16px;border:1px solid #e94560">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+                <div style="color:#e94560;font-weight:600">🚗 Cars in garage</div>
+                <span id="carsCount" style="color:#888;font-size:.85em;margin-left:auto"></span>
+            </div>
+            <p style="color:#888;font-size:.8em;margin:0 0 12px 0">
+                Amber symbols (<code>♪ ● ○ ◆</code>) are special game-keyboard characters — they are preserved as long as you don't edit that field.
+            </p>
+            <div id="carsList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+
+        <!-- Rivals (read-only) -->
+        <div id="rivalsSection" style="display:none;background:#16213e;border-radius:10px;padding:16px;margin-bottom:16px;border:1px solid #2d4059">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
+                <div style="color:#e94560;font-weight:600">🏁 Defeated rivals</div>
+                <span id="rivalsCount" style="color:#888;font-size:.85em;margin-left:auto"></span>
+            </div>
+            <div id="rivalsList" style="display:flex;flex-direction:column;gap:2px;max-height:200px;overflow-y:auto"></div>
+        </div>
+
+        <!-- Save buttons -->
+        <div class="controls">
+            <button class="btn btn-success" id="saveNamesBtn">💾 Apply changes</button>
+            <button class="btn btn-secondary" id="downloadNamesBtn" disabled>⬇️ Download modified VMS</button>
+            <span class="status" id="statusNames">Load a file to start</span>
+        </div>
+    </div>
+
+    <hr>
+
+</div>
+<div id="toast" class="toast"></div>
+<div class="footer">
+    TX-R2 / SB2 Sticker Toolbox <span class="badge">v1.1</span>
+    &nbsp;·&nbsp; format verified byte-exact · TXR2 (US/PAL) · Shutokou Battle 2 (JP)
+    <br style="margin-top:6px">
+    &copy; 2005–2026 <a href="http://sega.c0.pl/" target="_blank" rel="noopener"
+        style="color:#e94560;text-decoration:none">Polski Portal SEGA-SKY</a>
+    &nbsp;·&nbsp; Przemysław "Rolly" Robak
+</div>
+
+<script>
+// ================================================================
+// DCI → VMS (format Nexus / emulatory)
+// Nagłówek: 0x20 B. Dane: grupy 4 bajtów odwrócone (dword big-endian).
+// ================================================================
+function isDci(d){
+    if(d.length<0x20)return false;
+    if(d[1]||d[2]||d[3])return false;
+    for(let i=4;i<16;i++){const c=d[i];if(c&&(c<0x20||c>0x7E))return false;}
+    return d[0]>0&&d[0]<0x80;
+}
+function dciToVms(d){
+    const p=d.slice(0x20),v=new Uint8Array(p.length);
+    for(let i=0;i<p.length;i+=4){v[i]=p[i+3]??0;v[i+1]=p[i+2]??0;v[i+2]=p[i+1]??0;v[i+3]=p[i+0]??0;}
+    return v;
+}
+function loadVmsOrDci(d,name){
+    if(isDci(d)){console.log('DCI:',name);return{data:dciToVms(d),wasDci:true};}
+    return{data:d,wasDci:false};
+}
+
+// ================================================================
+// STAŁE FORMATU (zweryfikowane 0-diff z bswirl)
+// ================================================================
+const STICKER_BASE   = 0x259C;
+const STICKER_STRIDE = 0x820;   // 0x20 paleta + 0x800 piksele
+const PAL_BYTES      = 0x20;
+const PIX_BYTES      = 0x800;
+const W = 64, H = 64;
+const NUM_STICKERS   = 4;
+const VMS_SIZE       = 20480;
+
+// ================================================================
+// CRC DREAMCAST VMU — przeliczane po każdej modyfikacji sejwa
+// Pokrywa [0 .. 0x80 + n_icons*0x200 + datasize), pole CRC (0x46) zerowane.
+// Zweryfikowane byte-exact na sejwach US/PAL/THC.
+// ================================================================
+function computeVmuCrc(data) {
+    const nIcons = data[0x40] | (data[0x41] << 8);
+    const dataSize = data[0x48] | (data[0x49]<<8) | (data[0x4A]<<16) | (data[0x4B]<<24);
+    const end = Math.min(0x80 + nIcons * 0x200 + dataSize, data.length);
+    let n = 0;
+    for (let i = 0; i < end; i++) {
+        const b = (i === 0x46 || i === 0x47) ? 0 : data[i];  // pole CRC jako 0
+        n ^= (b << 8);
+        for (let j = 0; j < 8; j++) {
+            n = (n & 0x8000) ? ((n << 1) ^ 4129) : (n << 1);
+            n &= 0xFFFF;
+        }
+    }
+    return n & 0xFFFF;
+}
+
+// Przelicza i wpisuje CRC do nagłówka (in-place), zwraca ten sam Uint8Array
+function fixVmuCrc(data) {
+    const crc = computeVmuCrc(data);
+    data[0x46] = crc & 0xFF;
+    data[0x47] = (crc >> 8) & 0xFF;
+    return data;
+}
+
+// Stały transparent (idx 0) — identyczny we wszystkich stickerach z gry
+const TRANSPARENT_COLOR = [8, 8, 8, 0];
+
+// ================================================================
+// DEKODER
+// ================================================================
+function decodePalette(data, off) {
+    const pal = [];
+    for (let i = 0; i < 16; i++) {
+        const v = data[off + i*2] | (data[off + i*2 + 1] << 8);
+        pal.push([
+            ((v >> 10) & 31) << 3,
+            ((v >>  5) & 31) << 3,
+            ( v        & 31) << 3,
+            (v >> 15) & 1 ? 255 : 0
+        ]);
+    }
+    return pal;
+}
+
+function encodePalette(pal) {
+    const out = new Uint8Array(32);
+    for (let i = 0; i < 16; i++) {
+        const [r, g, b, a] = pal[i];
+        const v = ((a > 127 ? 1 : 0) << 15) | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+        out[i*2] = v & 0xFF;
+        out[i*2+1] = v >> 8;
+    }
+    return out;
+}
+
+function decodeStickerRaw(data, palOff, pixOff) {
+    const pal    = decodePalette(data, palOff);
+    const pixels = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const b   = data[pixOff + y * 32 + (x >> 1)] ?? 0;
+            const idx = (x & 1) === 0 ? (b >> 4) & 0xF : b & 0xF;
+            pixels[(H - 1 - y) * W + x] = idx;   // flip pionowy
+        }
+    }
+    return { pal, pixels };
+}
+
+function renderToCanvas(pal, pixels, scale, clean) {
+    const base = document.createElement('canvas');
+    base.width = W; base.height = H;
+    const ctx = base.getContext('2d');
+    const img = ctx.createImageData(W, H);
+    const d   = img.data;
+    for (let i = 0; i < W * H; i++) {
+        let [r, g, b, a] = pal[pixels[i]] || [0,0,0,0];
+        if (clean && a === 0) { r = 0; g = 0; b = 0; }
+        const p = i * 4;
+        d[p]=r; d[p+1]=g; d[p+2]=b; d[p+3]=a;
+    }
+    ctx.putImageData(img, 0, 0);
+    if (scale === 1) return base;
+    const big = document.createElement('canvas');
+    big.width = W * scale; big.height = H * scale;
+    const bc = big.getContext('2d');
+    bc.imageSmoothingEnabled = false;
+    bc.drawImage(base, 0, 0, big.width, big.height);
+    return big;
+}
+
+function stickerCanvas(data, idx, clean, scale) {
+    const palOff = STICKER_BASE + idx * STICKER_STRIDE;
+    const { pal, pixels } = decodeStickerRaw(data, palOff, palOff + PAL_BYTES);
+    return renderToCanvas(pal, pixels, scale || 1, clean || false);
+}
+
+// ================================================================
+// GENEROWANIE PALETY — algorytm identyczny z bswirl
+// ================================================================
+
+// Baza bswirl: 16 standardowych kolorów używanych jako "wypełniacze"
+// dla slotów których PNG nie pokrywa
+const BSWIRL_BASE = [
+    [8,8,8,0],          // 0  transparent (stały)
+    [248,248,248,255],  // 1  biały
+    [0,0,0,255],        // 2  czarny
+    [248,0,0,255],      // 3  czerwony
+    [0,248,0,255],      // 4  zielony
+    [0,0,248,255],      // 5  niebieski
+    [248,248,0,255],    // 6  żółty
+    [248,0,248,255],    // 7  magenta
+    [0,248,248,255],    // 8  cyjan
+    [136,136,136,255],  // 9  szary
+    [136,0,0,255],      // 10 ciemny czerwony
+    [0,136,0,255],      // 11 ciemny zielony
+    [0,0,136,255],      // 12 ciemny niebieski
+    [136,136,0,255],    // 13 oliwkowy
+    [136,0,136,255],    // 14 fioletowy
+    [0,136,136,255]     // 15 teal
+];
+
+/**
+ * Generuje paletę 16 kolorów z PNG.
+ *
+ * Dwa tryby automatycznie:
+ * A) PNG ma ≤ 15 unikalnych kolorów (garnki, HKS, prosta grafika):
+ *    → exact palette: wszystkie kolory wchodzą bezpośrednio do slotów,
+ *      sortowane po v1555 (jak bswirl). Piksele trafią exact match.
+ *
+ * B) PNG ma > 15 kolorów (zdjęcia, bogate grafiki):
+ *    → Median Cut: 15 reprezentatywnych kolorów z całego spektrum.
+ *      Każdy kanał jest reprezentowany (ciemne, jasne, kolorowe).
+ *
+ * W obu przypadkach idx0 = transparent skopiowany z oryginalnego slotu VMS.
+ */
+function generatePalette(imageData, originalIdx0) {
+    const { data, width: w, height: h } = imageData;
+    const q5 = v => (v >> 3) << 3;
+    const v1555 = ([r,g,b,a]) =>
+        ((a>127?1:0)<<15)|((r>>3)<<10)|((g>>3)<<5)|(b>>3);
+
+    // Zbierz unikalne kolory opaque (po kwantyzacji 5-bit)
+    const colorMap = new Map();
+    for (let i = 0; i < w * h; i++) {
+        const p = i * 4;
+        if (data[p+3] < 128) continue;
+        const c = [q5(data[p]), q5(data[p+1]), q5(data[p+2]), 255];
+        const key = c.join(',');
+        if (!colorMap.has(key)) colorMap.set(key, { c, count: 0 });
+        colorMap.get(key).count++;
+    }
+
+    const idx0 = originalIdx0 || TRANSPARENT_COLOR;
+    const pal = [idx0];
+    const inPal = new Set([idx0.join(',')]);
+
+    if (colorMap.size <= 15) {
+        // ── TRYB A: exact palette ──────────────────────────────────────
+        // Sortuj po v1555 rosnąco (zgodność z bswirl przy małej palecie)
+        const sorted = [...colorMap.values()]
+            .map(e => e.c)
+            .sort((a,b) => v1555(a) - v1555(b));
+        for (const c of sorted) {
+            if (pal.length >= 16) break;
+            const key = c.join(',');
+            if (!inPal.has(key)) { pal.push(c); inPal.add(key); }
+        }
+    } else {
+        // ── TRYB B: Median Cut ─────────────────────────────────────────
+        // Zbierz wszystkie piksele opaque jako punkty RGB
+        const pts = [];
+        for (let i = 0; i < w * h; i++) {
+            const p = i * 4;
+            if (data[p+3] < 128) continue;
+            pts.push([data[p], data[p+1], data[p+2]]);
+        }
+
+        function average(bucket) {
+            let sr=0, sg=0, sb=0;
+            for (const [r,g,b] of bucket) { sr+=r; sg+=g; sb+=b; }
+            const n = bucket.length;
+            // Kwantyzuj do 5-bit już tutaj
+            return [q5(Math.round(sr/n)), q5(Math.round(sg/n)), q5(Math.round(sb/n)), 255];
+        }
+
+        function split(bucket) {
+            let minR=255,maxR=0, minG=255,maxG=0, minB=255,maxB=0;
+            for (const [r,g,b] of bucket) {
+                if(r<minR)minR=r; if(r>maxR)maxR=r;
+                if(g<minG)minG=g; if(g>maxG)maxG=g;
+                if(b<minB)minB=b; if(b>maxB)maxB=b;
+            }
+            const ranges = [maxR-minR, maxG-minG, maxB-minB];
+            const ch = ranges.indexOf(Math.max(...ranges));
+            bucket.sort((a,b) => a[ch]-b[ch]);
+            const mid = bucket.length >> 1;
+            return [bucket.slice(0, mid), bucket.slice(mid)];
+        }
+
+        let buckets = [pts];
+        while (buckets.length < 15) {
+            // Podziel największy kubełek
+            let maxIdx = 0;
+            for (let i = 1; i < buckets.length; i++) {
+                if (buckets[i].length > buckets[maxIdx].length) maxIdx = i;
+            }
+            const [a, b] = split(buckets.splice(maxIdx, 1)[0]);
+            if (a.length === 0 || b.length === 0) break;
+            buckets.push(a, b);
+        }
+
+        // Sortuj centra po v1555 (spójny wygląd palety)
+        const centers = buckets.map(average).sort((a,b) => v1555(a)-v1555(b));
+        for (const c of centers) {
+            if (pal.length >= 16) break;
+            const key = c.join(',');
+            if (!inPal.has(key)) { pal.push(c); inPal.add(key); }
+        }
+    }
+
+    // Uzupełnij bazą bswirl dla brakujących slotów
+    for (let bi = 1; bi < BSWIRL_BASE.length && pal.length < 16; bi++) {
+        const c = BSWIRL_BASE[bi];
+        const key = c.join(',');
+        if (!inPal.has(key)) { pal.push(c); inPal.add(key); }
+    }
+
+    return pal;
+}
+
+// ================================================================
+// ENKODER (PNG → piksele)
+// ================================================================
+
+function quantizeFS(imageData, pal, keepAlpha) {
+    const { data, width: w, height: h } = imageData;
+    const out = new Uint8Array(w * h);
+
+    // Szybki exact-match lookup (działa gdy PNG już jest skwantyzowany 5-bit)
+    const q5 = v => (v >> 3) << 3;
+    const exactMap = new Map();
+    for (let k = 1; k < pal.length; k++) {
+        exactMap.set(`${pal[k][0]},${pal[k][1]},${pal[k][2]}`, k);
+    }
+
+    function nearest(r, g, b) {
+        // Najpierw exact match po 5-bit kwantyzacji
+        const key = `${q5(r)},${q5(g)},${q5(b)}`;
+        if (exactMap.has(key)) return exactMap.get(key);
+        // Fallback: nearest color (Median Cut lub brak exact)
+        let best=1, bestD=Infinity;
+        for (let k = 1; k < pal.length; k++) {
+            const [pr,pg,pb] = pal[k];
+            const d = (r-pr)**2 + (g-pg)**2 + (b-pb)**2;
+            if (d < bestD) { bestD=d; best=k; if(d===0) break; }
+        }
+        return best;
+    }
+
+    const rB = new Float32Array(w * h);
+    const gB = new Float32Array(w * h);
+    const bB = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+        const p = i * 4;
+        rB[i] = data[p]; gB[i] = data[p+1]; bB[i] = data[p+2];
+    }
+
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            const i = y * w + x;
+            if (keepAlpha && data[i*4+3] < 128) { out[i]=0; continue; }
+
+            const idx = nearest(rB[i], gB[i], bB[i]);
+            out[i] = idx;
+
+            const [pr,pg,pb] = pal[idx];
+            const eR=rB[i]-pr, eG=gB[i]-pg, eB=bB[i]-pb;
+            const spread = (di,dj,f) => {
+                if(x+dj<0||x+dj>=w||y+di>=h) return;
+                const n=(y+di)*w+(x+dj);
+                rB[n]+=eR*f; gB[n]+=eG*f; bB[n]+=eB*f;
+            };
+            spread(0,1,7/16); spread(1,-1,3/16);
+            spread(1,0,5/16); spread(1, 1,1/16);
+        }
+    }
+    return out;
+}
+
+function encodePixels(pixels) {
+    const out = new Uint8Array(PIX_BYTES);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const srcY = H - 1 - y;       // odwrócony flip
+            const idx  = pixels[srcY * W + x] & 0xF;
+            const pos  = y * 32 + (x >> 1);
+            if ((x & 1) === 0) out[pos] = (out[pos] & 0x0F) | (idx << 4);
+            else               out[pos] = (out[pos] & 0xF0) | idx;
+        }
+    }
+    return out;
+}
+
+/**
+ * Konwertuje HTMLImageElement + bieżące opcje na nowy Uint8Array VMS.
+ * Generuje NOWĄ paletę (Median Cut) — pełna swoboda kolorów.
+ */
+function importStickerToVms(vmsData, stickerIdx, pngImg, dither, keepAlpha) {
+    // Przeskaluj PNG do 64×64 (imageSmoothingEnabled=true = lepsze skalowanie bilinear)
+    const tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = H;
+    const ctx = tmp.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(pngImg, 0, 0, W, H);
+    const srcData = ctx.getImageData(0, 0, W, H);
+
+    // Binaryzacja alpha: antyaliasing może dać alpha=100..200 na krawędziach.
+    // Binaryzujemy: >=128 -> 255, <128 -> 0. Dzięki temu keepAlpha działa poprawnie.
+    for (let i = 0; i < W * H; i++) {
+        const p = i * 4;
+        srcData.data[p + 3] = srcData.data[p + 3] >= 128 ? 255 : 0;
+    }
+
+    // Odczytaj oryginalny transparent z tego slotu
+    const palOff = STICKER_BASE + stickerIdx * STICKER_STRIDE;
+    const origIdx0 = decodePalette(vmsData, palOff)[0];
+    // Wygeneruj nową paletę z PNG (unikalne kolory z kwantyzacji 5-bit + baza)
+    const pal = generatePalette(srcData, origIdx0);
+
+    // Kwantyzacja pikseli (Floyd-Steinberg lub nearest)
+    const pixels = dither ? quantizeFS(srcData, pal, keepAlpha)
+                          : quantizeNearest(srcData, pal, keepAlpha);
+
+    // Zakoduj blok: [32B palety][2048B pikseli]
+    const palBytes = encodePalette(pal);
+    const pixBytes = encodePixels(pixels);
+
+    // Wpisz w VMS
+    const result = new Uint8Array(vmsData);
+    const off    = STICKER_BASE + stickerIdx * STICKER_STRIDE;
+    result.set(palBytes, off);
+    result.set(pixBytes, off + PAL_BYTES);
+    return fixVmuCrc(result);   // przelicz CRC po modyfikacji stickera
+}
+
+function quantizeNearest(imageData, pal, keepAlpha) {
+    const { data, width: w, height: h } = imageData;
+    const out = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+        const p = i * 4;
+        if (keepAlpha && data[p+3] < 128) { out[i]=0; continue; }
+        let best=1, bestD=Infinity;
+        for (let k=1; k<pal.length; k++) {
+            const [pr,pg,pb]=pal[k];
+            const d=(data[p]-pr)**2+(data[p+1]-pg)**2+(data[p+2]-pb)**2;
+            if(d<bestD){bestD=d;best=k;}
+        }
+        out[i]=best;
+    }
+    return out;
+}
+
+// ================================================================
+// WALIDACJA VMS
+// ================================================================
+// Znane gry używające identycznego formatu stickerów (offset 0x259C, stride 0x820)
+const KNOWN_GAMES = [
+    // Tokyo Xtreme Racer 2 (US/PAL)
+    { enc: 'ascii',     match: s => s.includes('xtreme') || s.includes('racer') },
+    // 首都高バトル２ / Shuto Kousoku Battle 2 (JP) = Shutoku Battle 2
+    { enc: 'shift-jis', match: s => s.includes('\u9996\u90fd\u9ad8') || s.includes('\u30d0\u30c8\u30eb') },
+];
+
+function validateVms(data, name) {
+    if (data.length !== VMS_SIZE)
+        return `"${name}" ma ${data.length} B, oczekiwano ${VMS_SIZE} B (20 KB). Nieprawidłowy plik.`;
+
+    // Sprawdź nagłówek w ASCII i Shift-JIS
+    let desc = '';
+    try { desc = new TextDecoder('utf-8').decode(data.slice(0x10,0x30)); } catch(e) {}
+    const descLow = desc.toLowerCase().replace(/\0/g,'').trim();
+
+    // ASCII match (TXR2 US/PAL)
+    if (descLow.includes('xtreme') || descLow.includes('racer')) return null;
+
+    // Shift-JIS match (首都高バトル２ JP)
+    // "首都高バトル" w UTF-8 po zdekodowaniu z shift-jis przez browser TextDecoder
+    // Sprawdzamy raw bytes: 0x8F, 0x72 = 首; lub szukamy "\u30D0\u30C8\u30EB" = バトル
+    if (desc.includes('\u9996') || desc.includes('\u30D0\u30C8\u30EB') ||
+        desc.includes('バトル') || desc.includes('首都')) return null;
+
+    // Fallback: sprawdź czy dane w okolicach 0x259C wyglądają jak paleta ARGB1555
+    // (bit15=1 dla opaque, wartości sensowne)
+    let validPalEntries = 0;
+    for (let i = 0; i < 4; i++) {
+        const off = 0x259C + i * 0x820;
+        if (off + 2 > data.length) break;
+        const v = data[off] | (data[off+1] << 8);
+        // idx0 powinien mieć alpha=0 (transparent): bit15=0
+        if ((v >> 15) === 0) validPalEntries++;
+    }
+    if (validPalEntries >= 2) return null;  // wygląda jak format TXR2/SB2
+
+    return `Nagłówek: "${descLow.slice(0,40)}" — nieznana gra. Format stickerów może być inny.`;
+}
+
+// ================================================================
+// TOAST
+// ================================================================
+function showToast(msg, ms=2500) {
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),ms);
+}
+function showError(id,msg){
+    const el=document.getElementById(id);
+    if(msg){el.textContent='⚠️ '+msg;el.style.display='block';}
+    else el.style.display='none';
+}
+
+// ================================================================
+// ZAKŁADKI
+// ================================================================
+document.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-'+tab.dataset.tab).classList.add('active');
+    });
+});
+
+// ================================================================
+// EKSTRAKCJA
+// ================================================================
+let extractData=null, extractName='';
+
+function handleExtractFile(file) {
+    if(!file||!file.name.match(/\.(vms|dci)$/i)){showError('extractError','Select a .VMS or .DCI file');return;}
+    const r=new FileReader();
+    r.onload=e=>{
+        const raw=new Uint8Array(e.target.result);
+        const loaded=loadVmsOrDci(raw,file.name);
+        extractData=loaded.data;
+        if(loaded.wasDci)showToast('📦 DCI auto-converted to VMS');
+        const w=validateVms(extractData,file.name);
+        showError('extractError',w);
+        extractName=file.name.replace(/\.[^.]+$/,'');
+        document.getElementById('fileName').textContent=file.name;
+        document.getElementById('fileSize').textContent=(file.size/1024).toFixed(1)+' KB';
+        document.getElementById('fileInfo').style.display='inline-block';
+        document.getElementById('extractBtn').disabled=false;
+        document.getElementById('downloadAllBtn').disabled=true;
+        document.getElementById('outputExtract').innerHTML='';
+        document.getElementById('statusExtract').textContent='✅ Loaded '+file.name;
+        showToast('📁 '+file.name);
+    };
+    r.readAsArrayBuffer(file);
+}
+
+const dzE=document.getElementById('dropZoneExtract');
+dzE.addEventListener('click',()=>document.getElementById('fileInputExtract').click());
+dzE.addEventListener('dragover',e=>{e.preventDefault();dzE.classList.add('dragover');});
+dzE.addEventListener('dragleave',()=>dzE.classList.remove('dragover'));
+dzE.addEventListener('drop',e=>{e.preventDefault();dzE.classList.remove('dragover');if(e.dataTransfer.files[0])handleExtractFile(e.dataTransfer.files[0]);});
+document.getElementById('fileInputExtract').addEventListener('change',function(){if(this.files[0])handleExtractFile(this.files[0]);this.value='';});
+
+document.getElementById('extractBtn').addEventListener('click',()=>{
+    if(!extractData)return;
+    const clean=document.getElementById('cleanCheck').checked;
+    const scale=document.getElementById('upscaleCheck').checked?8:1;
+    const out=document.getElementById('outputExtract');
+    out.innerHTML='';
+    const grid=document.createElement('div');
+    grid.className='grid';
+    for(let i=0;i<NUM_STICKERS;i++){
+        const c=stickerCanvas(extractData,i,clean,scale);
+        const card=document.createElement('div');
+        card.className='sticker-card';
+        const img=document.createElement('img');
+        img.src=c.toDataURL('image/png');
+        card.appendChild(img);
+        const lbl=document.createElement('div');lbl.className='label';lbl.textContent=`Sticker ${i+1}`;card.appendChild(lbl);
+        const off=document.createElement('div');off.className='idx';off.textContent=`pal@0x${(STICKER_BASE+i*STICKER_STRIDE).toString(16)}`;card.appendChild(off);
+        const dl=document.createElement('button');
+        dl.className='btn btn-secondary';dl.textContent='⬇️ PNG';dl.style.cssText='font-size:.7em;padding:4px 12px;';
+        dl.onclick=()=>downloadCanvas(c,`${extractName}_sticker_${i+1}.png`);
+        card.appendChild(dl);
+        grid.appendChild(card);
+    }
+    out.appendChild(grid);
+    document.getElementById('downloadAllBtn').disabled=false;
+    document.getElementById('statusExtract').textContent=`✅ Extracted ${NUM_STICKERS} stickers`;
+    showToast(`✅ Extracted ${NUM_STICKERS} stickers`);
+});
+
+document.getElementById('downloadAllBtn').addEventListener('click',async()=>{
+    const imgs=document.querySelectorAll('#outputExtract .sticker-card img');
+    for(let i=0;i<imgs.length;i++){
+        const c=document.createElement('canvas');
+        c.width=imgs[i].naturalWidth||W;c.height=imgs[i].naturalHeight||H;
+        c.getContext('2d').drawImage(imgs[i],0,0);
+        await downloadCanvas(c,`${extractName}_sticker_${i+1}.png`,true);
+        await new Promise(r=>setTimeout(r,300));
+    }
+    showToast(`💾 Downloaded ${imgs.length} stickers`);
+});
+
+function downloadCanvas(canvas,fname,promise=false){
+    const p=new Promise(res=>{
+        canvas.toBlob(blob=>{
+            const url=URL.createObjectURL(blob);
+            const a=document.createElement('a');
+            a.href=url;a.download=fname;
+            document.body.appendChild(a);a.click();document.body.removeChild(a);
+            setTimeout(()=>{URL.revokeObjectURL(url);res();},2000);
+        });
+    });
+    if(!promise)showToast('⬇️ Downloaded '+fname);
+    return p;
+}
+
+// ================================================================
+// IMPORT
+// ================================================================
+let vmsData=null, vmsName='', importPng=null, selectedSticker=0;
+
+function handleVmsFile(file){
+    if(!file||!file.name.match(/\.(vms|dci)$/i)){showError('importError','Select a .VMS or .DCI file');return;}
+    const r=new FileReader();
+    r.onload=e=>{
+        const raw=new Uint8Array(e.target.result);
+        const loaded=loadVmsOrDci(raw,file.name);
+        const data=loaded.data;
+        if(loaded.wasDci)showToast('📦 DCI auto-converted to VMS');
+        const w=validateVms(data,file.name);
+        if(w&&data.length!==VMS_SIZE){showError('importError',w);return;}
+        showError('importError',w);
+        vmsData=data; vmsName=file.name.replace(/\.[^.]+$/,'');
+        document.getElementById('vmsName').textContent=file.name;
+        document.getElementById('vmsSize').textContent=(file.size/1024).toFixed(1)+' KB';
+        document.getElementById('vmsInfo').style.display='inline-block';
+        document.getElementById('stickerSelector').style.display='flex';
+        document.getElementById('dropZonePng').style.display='block';
+        document.getElementById('importControls').style.display='flex';
+        document.getElementById('statusImport').textContent='✅ VMS loaded';
+        showToast('📁 '+file.name);
+        updateThumb();
+    };
+    r.readAsArrayBuffer(file);
+}
+
+const dzI=document.getElementById('dropZoneImport');
+dzI.addEventListener('click',()=>document.getElementById('fileInputImport').click());
+dzI.addEventListener('dragover',e=>{e.preventDefault();dzI.classList.add('dragover');});
+dzI.addEventListener('dragleave',()=>dzI.classList.remove('dragover'));
+dzI.addEventListener('drop',e=>{e.preventDefault();dzI.classList.remove('dragover');if(e.dataTransfer.files[0])handleVmsFile(e.dataTransfer.files[0]);});
+document.getElementById('fileInputImport').addEventListener('change',function(){if(this.files[0])handleVmsFile(this.files[0]);this.value='';});
+
+document.getElementById('stickerSelect').addEventListener('change',function(){
+    selectedSticker=parseInt(this.value);
+    updateThumb();
+    if(importPng)updatePreview();
+});
+
+function updateThumb(){
+    if(!vmsData)return;
+    const c=stickerCanvas(vmsData,selectedSticker,false,1);
+    const ctx=document.getElementById('previewCanvas').getContext('2d');
+    ctx.imageSmoothingEnabled=false;
+    ctx.clearRect(0,0,64,64);
+    ctx.drawImage(c,0,0);
+}
+
+function handlePngFile(file){
+    if(!file||!file.type.startsWith('image/')){showToast('⚠️ Select a PNG file');return;}
+    const r=new FileReader();
+    r.onload=e=>{
+        const img=new Image();
+        img.onload=()=>{
+            importPng=img;
+            document.getElementById('pngName').textContent=file.name;
+            document.getElementById('pngSize').textContent=(file.size/1024).toFixed(1)+' KB';
+            document.getElementById('pngDims').textContent=`${img.width}×${img.height}`;
+            document.getElementById('pngInfo').style.display='inline-block';
+            document.getElementById('importBtn').disabled=false;
+            document.getElementById('statusImport').textContent='✅ PNG loaded';
+            showToast('🖼️ '+file.name);
+            updatePreview();
+        };
+        img.src=e.target.result;
+    };
+    r.readAsDataURL(file);
+}
+
+const dzP=document.getElementById('dropZonePng');
+dzP.addEventListener('click',()=>document.getElementById('fileInputPng').click());
+dzP.addEventListener('dragover',e=>{e.preventDefault();dzP.classList.add('dragover');});
+dzP.addEventListener('dragleave',()=>dzP.classList.remove('dragover'));
+dzP.addEventListener('drop',e=>{e.preventDefault();dzP.classList.remove('dragover');if(e.dataTransfer.files[0])handlePngFile(e.dataTransfer.files[0]);});
+document.getElementById('fileInputPng').addEventListener('change',function(){if(this.files[0])handlePngFile(this.files[0]);this.value='';});
+
+document.getElementById('ditherCheck').addEventListener('change',updatePreview);
+document.getElementById('keepAlphaCheck').addEventListener('change',updatePreview);
+
+function updatePreview(){
+    if(!vmsData||!importPng){document.getElementById('importPreview').style.display='none';return;}
+    document.getElementById('importPreview').style.display='block';
+    const SCALE=4, dither=document.getElementById('ditherCheck').checked;
+    const keepAlpha=document.getElementById('keepAlphaCheck').checked;
+
+    // Oryginał
+    const origC=stickerCanvas(vmsData,selectedSticker,false,SCALE);
+    const cvO=document.getElementById('originalPreview');
+    cvO.width=W*SCALE;cvO.height=H*SCALE;
+    const ctxO=cvO.getContext('2d');ctxO.imageSmoothingEnabled=false;ctxO.drawImage(origC,0,0);
+
+    // Nowy: wygeneruj paletę i narysuj podgląd
+    const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
+    const ctx=tmp.getContext('2d');
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(importPng,0,0,W,H);
+    const srcData=ctx.getImageData(0,0,W,H);
+
+    // Binaryzacja alpha po skalowaniu (antyaliasing -> czyste granice)
+    for(let i=0;i<W*H;i++){const p=i*4;srcData.data[p+3]=srcData.data[p+3]>=128?255:0;}
+
+    const palOff=STICKER_BASE+selectedSticker*STICKER_STRIDE;
+    const origIdx0=decodePalette(vmsData,palOff)[0];
+    const pal=generatePalette(srcData,origIdx0);
+    const pixels=dither?quantizeFS(srcData,pal,keepAlpha):quantizeNearest(srcData,pal,keepAlpha);
+
+    const newC=renderToCanvas(pal,pixels,SCALE,false);
+    const cvN=document.getElementById('newPreview');
+    cvN.width=W*SCALE;cvN.height=H*SCALE;
+    const ctxN=cvN.getContext('2d');ctxN.imageSmoothingEnabled=false;ctxN.drawImage(newC,0,0);
+
+    // Paleta
+    const grid=document.getElementById('paletteGrid');
+    grid.innerHTML='';
+    pal.forEach((c,i)=>{
+        const s=document.createElement('div');s.className='swatch';
+        s.style.background=`rgba(${c[0]},${c[1]},${c[2]},${c[3]/255})`;
+        s.title=`#${i}: R${c[0]} G${c[1]} B${c[2]} A${c[3]}`;
+        grid.appendChild(s);
+    });
+
+    document.getElementById('downloadVmsBtn').disabled=false;
+    document.getElementById('statusImport').textContent='✅ Preview ready — click "Import"';
+}
+
+document.getElementById('importBtn').addEventListener('click',()=>{
+    if(!vmsData||!importPng){showToast('❌ No data');return;}
+    try{
+        const dither=document.getElementById('ditherCheck').checked;
+        const keepAlpha=document.getElementById('keepAlphaCheck').checked;
+        vmsData=importStickerToVms(vmsData,selectedSticker,importPng,dither,keepAlpha);
+        showToast('✅ Sticker imported!');
+        document.getElementById('statusImport').textContent='✅ Imported — download VMS';
+        updateThumb();
+        updatePreview();
+    }catch(e){showToast('❌ '+e.message);console.error(e);}
+});
+
+document.getElementById('downloadVmsBtn').addEventListener('click',()=>{
+    if(!vmsData){showToast('❌ No data');return;}
+    const blob=new Blob([vmsData],{type:'application/octet-stream'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=vmsName+'_modified.VMS';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    showToast('💾 Downloaded zmodyfikowany VMS');
+});
+
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>e.preventDefault());
+console.log('🎮 TX-R2 Sticker Toolbox v4.1');
+
+// =============================================================// ================================================================
+// EDYTOR NAZW I TABLIC — offsety zweryfikowane empirycznie
+// Tablica gracza: 0xA49 (13B ASCII pad 0x20) — JEDNA na gracza
+// Aktywne #1: 0xAC5/0xAC6 (16B), Aktywne #2: 0xB41 (16B)
+// Garaż: 47 slotów × 0x7C, start 0xBBD, nazwy +0 (16B)
+// Tablice rivals: 0x2281+m×0x14, [3B][4B CP][13B plate]
+// ================================================================
+const PLATE_OFF    = 0x0A49;
+// TABLICA PER AUTO: pole 8B w bloku auta na offsecie (nazwa_auta + 0x55)
+// Format: [3 znaki górny rząd][0x00 separator][4 znaki dolny rząd, pad 0x24]
+// Charmap: A-Z = 0x00-0x19, 0-9 = 0x1A-0x23, spacja = 0x24
+// Zweryfikowane: ROLLY, SYLWEK, TROUBLE, DADDY... (round-trip byte-exact)
+const PLATE_FIELD_OFF = 0x55;   // offset tablicy od początku nazwy auta
+const PLATE_FIELD_LEN = 8;
+const PLATE_LEN    = 13;
+const ACTIVE1_LEN  = 16;
+const ACTIVE2_OFF  = 0x0B41;
+const ACTIVE2_LEN  = 16;
+const GARAGE_BASE  = 0x0BBD;
+const GARAGE_STRD  = 0x7C;
+const GARAGE_SLOTS = 47;
+const GARAGE_NLEN  = 16;
+const RIVALS_BASE  = 0x2281;
+const RIVALS_STRD  = 0x14;
+const RIVALS_MAX   = 47;
+
+// Dekoduje nazwę auta zachowując informację o znakach specjalnych (>0x7E / <0x20).
+// Znaki spoza ASCII pokazywane jako '·' (U+00B7). Zwraca też oryginalne bajty (hex)
+// żeby przy zapisie móc je zachować, jeśli użytkownik nie zmienił pola.
+// Mapa znanych symboli klawiatury TXR2 (bajty > 0x7E) na glify Unicode.
+// Potwierdzone z gry: 0x99=♪ 0x9b=● 0x9c=○ 0x9d=◆. Reszta jako <hex>.
+const TXR2_SPECIAL = {
+    0x99: '♪', 0x9b: '●', 0x9c: '○', 0x9d: '◆'
+};
+// Odwrotna mapa (glif → bajt) do zapisu
+const TXR2_SPECIAL_REV = Object.fromEntries(Object.entries(TXR2_SPECIAL).map(([b,g]) => [g, parseInt(b)]));
+
+function decodeCarName(data, off, maxLen) {
+    let disp = '';
+    const rawBytes = [];
+    for (let i = 0; i < maxLen; i++) {
+        const b = data[off + i];
+        if (b === 0) break;
+        rawBytes.push(b);
+        if (b >= 0x20 && b <= 0x7E) disp += String.fromCharCode(b);
+        else if (TXR2_SPECIAL[b]) disp += TXR2_SPECIAL[b];
+        else disp += '<' + b.toString(16).padStart(2,'0') + '>';   // nieznany symbol
+    }
+    return { disp, rawHex: rawBytes.map(b => b.toString(16).padStart(2,'0')).join('') };
+}
+
+// Zapis nazwy: jeśli tekst = oryginalny (zawiera placeholdery i się nie zmienił),
+// przywróć oryginalne bajty (chroni znaki specjalne). Inaczej koduj jako ASCII.
+function decodeNameBytesToDisp(bytes) {
+    let s = '';
+    for (const b of bytes) {
+        if (b >= 0x20 && b <= 0x7E) s += String.fromCharCode(b);
+        else if (TXR2_SPECIAL[b]) s += TXR2_SPECIAL[b];
+        else s += '<' + b.toString(16).padStart(2,'0') + '>';
+    }
+    return s;
+}
+
+function writeCarName(data, off, maxLen, text, origHex) {
+    const origBytes = [];
+    for (let i = 0; i < origHex.length; i += 2) origBytes.push(parseInt(origHex.substr(i,2),16));
+    const origDisp = decodeNameBytesToDisp(origBytes);
+
+    if (text === origDisp) {
+        // Niezmienione — zachowaj oryginalne bajty (chroni symbole specjalne)
+        for (let i = 0; i < maxLen; i++) data[off + i] = i < origBytes.length ? origBytes[i] : 0x00;
+        return;
+    }
+    // Zmienione — parsuj tekst: glify symboli → bajty, <hex> → bajt, ASCII → kod
+    const out = new Uint8Array(maxLen);
+    let oi = 0, ti = 0;
+    while (ti < text.length && oi < maxLen) {
+        const c = text[ti];
+        if (c === '<' && text[ti+3] === '>' && /[0-9a-fA-F]{2}/.test(text.substr(ti+1,2))) {
+            out[oi++] = parseInt(text.substr(ti+1,2), 16); ti += 4;   // <hex>
+        } else if (TXR2_SPECIAL_REV[c] !== undefined) {
+            out[oi++] = TXR2_SPECIAL_REV[c]; ti += 1;                 // glif symbolu
+        } else {
+            const code = c.charCodeAt(0);
+            out[oi++] = (code >= 0x20 && code <= 0x7E) ? code : 0x3F; ti += 1;
+        }
+    }
+    for (let i = 0; i < maxLen; i++) data[off + i] = i < oi ? out[i] : 0x00;
+}
+
+// Dekoduje tablicę per auto (8B) na tekst.
+// TXR2 US/PAL: bajt[3]=0x00 (separator), charmap A=0x00..Z=0x19, 0-9=0x1A-0x23.
+// SB2 JP: bajt[3]!=0x00 → JP format (indeksy ROM), nie edytowalny.
+function decodeCarPlate(data, nameOff) {
+    const off = nameOff + PLATE_FIELD_OFF;
+    const isJP = data[off + 3] !== 0x00;
+    if (isJP) return { text: null, isJP: true };   // JP format — read-only
+    const ch = b => {
+        if (b < 26) return String.fromCharCode(65 + b);
+        if (b >= 26 && b < 36) return String.fromCharCode(48 + b - 26);
+        return ' ';
+    };
+    let row1 = '', row2 = '';
+    for (let i = 0; i < 3; i++) row1 += ch(data[off + i]);
+    for (let i = 4; i < 8; i++) row2 += ch(data[off + i]);
+    return { text: (row1 + row2).replace(/\s+$/,''), isJP: false };
+}
+
+// Koduje tekst na 8B tablicy [3 znaki][0x00][4 znaki pad 0x24]
+function encodeCarPlate(text) {
+    const cc = c => {
+        if (c >= 'A' && c <= 'Z') return c.charCodeAt(0) - 65;
+        if (c >= '0' && c <= '9') return c.charCodeAt(0) - 48 + 26;
+        return 0x24; // spacja / nieznane
+    };
+    const t = text.toUpperCase().slice(0, 7);
+    const row1 = t.slice(0, 3).padEnd(3, ' ');
+    const row2 = t.slice(3, 7).padEnd(4, ' ');
+    const out = new Uint8Array(8);
+    for (let i = 0; i < 3; i++) out[i] = cc(row1[i]);
+    out[3] = 0x00;
+    for (let i = 0; i < 4; i++) out[4+i] = cc(row2[i]);
+    return out;
+}
+
+function writeCarPlate(data, nameOff, text) {
+    const enc = encodeCarPlate(text);
+    const off = nameOff + PLATE_FIELD_OFF;
+    for (let i = 0; i < 8; i++) data[off + i] = enc[i];
+}
+
+
+
+function readAsciiField(data, off, maxLen) {
+    let s = '';
+    for (let i = 0; i < maxLen; i++) {
+        const b = data[off + i];
+        if (b === 0x00) break;
+        s += (b >= 0x20 && b <= 0x7E) ? String.fromCharCode(b) : '?';
+    }
+    return s.trimEnd();
+}
+
+function writeAsciiField(data, off, maxLen, text, padByte) {
+    const bytes = new Uint8Array(maxLen).fill(padByte);
+    for (let i = 0; i < Math.min(text.length, maxLen); i++) {
+        const code = text.charCodeAt(i);
+        bytes[i] = (code >= 0x20 && code <= 0x7E) ? code : 0x3F;
+    }
+    for (let i = 0; i < maxLen; i++) data[off + i] = bytes[i];
+}
+
+function detectActive1Off(data) {
+    const b4 = data[0xAC4], b5 = data[0xAC5];
+    return (b5 >= 0x21 && b5 <= 0x7E && !(b4 >= 0x21 && b4 <= 0x7E)) ? 0x0AC5 : 0x0AC6;
+}
+
+function loadNamesFromVms(data) {
+    // Active car #1 name field @ 0xA49
+    const { disp: nick, rawHex: nickHex } = decodeCarName(data, PLATE_OFF, PLATE_LEN);
+    const nickEl = document.getElementById('plateInput');
+    nickEl.value = nick;
+    nickEl.dataset.orighex = nickHex;
+    updateLen('plateInput', 'plateLen', PLATE_LEN);
+
+    // Cars: name (+0) + plate (+0x55), spaced 0x7C from 0xA49
+    const list = document.getElementById('carsList');
+    list.innerHTML = '';
+    let count = 0;
+    let off = 0x0A49;
+    while (off < 0x2280) {
+        // Sprawdź czy slot nie jest pusty (same zera)
+        let allZero = true;
+        for (let j = 0; j < GARAGE_NLEN; j++) { if (data[off+j] !== 0) { allZero = false; break; } }
+        if (!allZero) {
+            const { disp: carName, rawHex } = decodeCarName(data, off, GARAGE_NLEN);
+            if (carName && /[A-Za-z0-9●○◆♪<]/.test(carName)) {
+                const plateResult = decodeCarPlate(data, off);
+                count++;
+                const hasSpecial = /[●○◆♪]|<[0-9a-f]{2}>/.test(carName);
+                const plateField = plateResult.isJP
+                    ? `<span title="Japanese plate — stored as ROM indices, not editable"
+                            style="color:#666;font-size:.82em;font-style:italic;padding:8px 12px;min-width:120px">JP plate</span>`
+                    : `<input type="text" maxlength="7" data-plateoff="${off}"
+                            value="${(plateResult.text||'').replace(/"/g,'&quot;')}"
+                            style="background:#0d0d1a;color:#e94560;border:1px solid #2d4059;padding:8px 12px;border-radius:6px;font-size:.95em;font-family:monospace;width:120px;text-transform:uppercase;letter-spacing:1px"
+                            placeholder="plate">`;
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+                row.innerHTML = `
+                    <span style="color:#666;font-size:.78em;min-width:46px">Car ${count}</span>
+                    <input type="text" maxlength="${GARAGE_NLEN}" data-nameoff="${off}" data-orighex="${rawHex}"
+                        value="${carName.replace(/"/g,'&quot;')}"
+                        title="${hasSpecial ? 'Special game-keyboard symbols (♪●○◆ or &lt;hex&gt;) — kept unless you edit this field' : ''}"
+                        style="background:#0d0d1a;color:${hasSpecial ? '#c9a227' : '#e0e0e0'};border:1px solid #2d4059;padding:8px 12px;border-radius:6px;font-size:.95em;font-family:monospace;flex:1;min-width:150px;max-width:260px"
+                        placeholder="car name">
+                    <span style="color:#e94560;font-size:.9em">🪪</span>
+                    ${plateField}`;
+                list.appendChild(row);
+            }
+        }
+        off += 0x7C;
+    }
+    document.getElementById('carsCount').textContent = `${count} cars`;
+
+    // Rivals (read-only)
+    const rList = document.getElementById('rivalsList');
+    if (rList) {
+        rList.innerHTML = '';
+        let rc = 0;
+        for (let i = 0; i < RIVALS_MAX; i++) {
+            const roff = RIVALS_BASE + i * RIVALS_STRD;
+            if (roff + RIVALS_STRD > data.length) break;
+            const cp = data[roff+3]|(data[roff+4]<<8)|(data[roff+5]<<16)|(data[roff+6]<<24);
+            if (cp === 0x0036EE80 || cp === 0) break;
+            const plate = readAsciiField(data, roff+7, 13).trim();
+            if (!plate || !/[A-Za-z0-9]/.test(plate)) continue;
+            rc++;
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid #1a2a3a';
+            row.innerHTML = `<span style="font-family:monospace;color:#e94560;min-width:140px">${plate}</span><span style="color:#666;font-size:.85em">${cp.toLocaleString()} CP</span>`;
+            rList.appendChild(row);
+        }
+        const rs = document.getElementById('rivalsSection');
+        const rcEl = document.getElementById('rivalsCount');
+        if (rs) rs.style.display = rc > 0 ? 'block' : 'none';
+        if (rcEl) rcEl.textContent = rc > 0 ? `${rc} rivals` : '';
+    }
+}
+
+function updateLen(inputId, spanId, max) {
+    const inp = document.getElementById(inputId);
+    const span = document.getElementById(spanId);
+    if (!inp || !span) return;
+    const upd = () => { span.textContent=`${inp.value.length}/${max}`; inp.style.borderColor=inp.value.length>max?'#e94560':'#2d4059'; };
+    inp.addEventListener('input', upd); upd();
+}
+
+function applyNamesToVms(data) {
+    const out = new Uint8Array(data);
+    // Active car #1 name (zachowaj znaki specjalne jeśli niezmienione)
+    const nickEl = document.getElementById('plateInput');
+    writeCarName(out, PLATE_OFF, PLATE_LEN, nickEl.value.slice(0,PLATE_LEN), nickEl.dataset.orighex || '');
+    // Car names (zachowaj znaki specjalne jeśli pole niezmienione)
+    document.querySelectorAll('#carsList input[data-nameoff]').forEach(inp => {
+        writeCarName(out, parseInt(inp.dataset.nameoff), GARAGE_NLEN, inp.value.slice(0,GARAGE_NLEN), inp.dataset.orighex || '');
+    });
+    // License plates (tylko TXR2 format — JP plates są read-only span, nie input)
+    document.querySelectorAll('#carsList input[data-plateoff]').forEach(inp => {
+        const off = parseInt(inp.dataset.plateoff);
+        if (out[off + PLATE_FIELD_OFF + 3] === 0x00) {   // tylko TXR2 format (sep=0x00)
+            writeCarPlate(out, off, inp.value);
+        }
+        // JP format (bajt[3]!=0): nie dotykamy
+    });
+    return fixVmuCrc(out);   // recompute CRC after editing
+}
+
+
+
+// ── NAZWY: obsługa pliku ────────────────────────────────────────
+let namesData = null, namesVmsName = '';
+
+function handleNamesFile(file) {
+    if (!file || !file.name.match(/\.(vms|dci)$/i)) {
+        showError('namesError', 'Select a .VMS or .DCI file');
+        return;
+    }
+    const r = new FileReader();
+    r.onload = e => {
+        const raw = new Uint8Array(e.target.result);
+        const loaded = loadVmsOrDci(raw, file.name);
+        namesData = loaded.data;
+        if (loaded.wasDci) showToast('📦 DCI auto-converted');
+        const w = validateVms(namesData, file.name);
+        if (w && namesData.length !== VMS_SIZE) { showError('namesError', w); return; }
+        showError('namesError', w);
+        namesVmsName = file.name.replace(/\.[^.]+$/, '');
+        document.getElementById('namesFileName').textContent = file.name;
+        document.getElementById('namesFileSize').textContent = (file.size/1024).toFixed(1) + ' KB';
+        document.getElementById('namesInfo').style.display = 'inline-block';
+        document.getElementById('namesEditor').style.display = 'block';
+        document.getElementById('downloadNamesBtn').disabled = true;
+        document.getElementById('statusNames').textContent = '✅ Loaded — edit and save';
+        showToast('📁 ' + file.name);
+        loadNamesFromVms(namesData);
+    };
+    r.readAsArrayBuffer(file);
+}
+
+const dzN = document.getElementById('dropZoneNames');
+dzN.addEventListener('click', () => document.getElementById('fileInputNames').click());
+dzN.addEventListener('dragover', e => { e.preventDefault(); dzN.classList.add('dragover'); });
+dzN.addEventListener('dragleave', () => dzN.classList.remove('dragover'));
+dzN.addEventListener('drop', e => {
+    e.preventDefault(); dzN.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) handleNamesFile(e.dataTransfer.files[0]);
+});
+
+document.getElementById('saveNamesBtn').addEventListener('click', () => {
+    if (!namesData) { showToast('❌ No data'); return; }
+    namesData = applyNamesToVms(namesData);
+    showToast('✅ Applied in memory — download VMS');
+    document.getElementById('downloadNamesBtn').disabled = false;
+    document.getElementById('statusNames').textContent = '✅ Done — download VMS';
+    loadNamesFromVms(namesData);
+});
+
+document.getElementById('downloadNamesBtn').addEventListener('click', () => {
+    if (!namesData) { showToast('❌ No data'); return; }
+    const blob = new Blob([namesData], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = namesVmsName + '_edited.VMS';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast('💾 Downloaded ' + namesVmsName + '_edited.VMS');
+});
+
+document.getElementById('fileInputNames').addEventListener('change', function() {
+    if (this.files[0]) handleNamesFile(this.files[0]);
+    this.value = '';
+});
+
+document.getElementById('saveNamesBtn').addEventListener('click', () => {
+    if (!namesData) { showToast('❌ No data'); return; }
+    namesData = applyNamesToVms(namesData);
+    showToast('✅ Changes applied in memory — download VMS');
+    document.getElementById('downloadNamesBtn').disabled = false;
+    document.getElementById('statusNames').textContent = '✅ Gotowe — pobierz zmodyfikowany VMS';
+    // Odśwież podgląd (żeby długości się zaktualizowały)
+    loadNamesFromVms(namesData);
+});
+
+document.getElementById('downloadNamesBtn').addEventListener('click', () => {
+    if (!namesData) { showToast('❌ No data'); return; }
+    const blob = new Blob([namesData], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = namesVmsName + '_edited.VMS';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast('💾 Downloaded ' + namesVmsName + '_edited.VMS');
+});
+
+</script>
+</body>
+</html>
